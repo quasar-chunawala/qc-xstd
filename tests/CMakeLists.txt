@@ -51,14 +51,6 @@ set(XSTD_TESTS_SOURCES
     "${XSTD_TESTS_ROOT}/vector_test/vector_test.cpp"
 )
 
-# Reflections are supported on GCC 16 and above. 
-if("${CMAKE_CXX_COMPILER_ID}" STREQUAL "GNU" AND "${CMAKE_CXX_COMPILER_VERSION}" VERSION_GREATER_EQUAL 16)
-    set(CPP26_REFLECTIONS_SUPPORTED 1)
-    list(APPEND XSTD_TESTS_SOURCES
-        "${XSTD_TESTS_ROOT}/soa_split_buffer_test/soa_split_buffer_test.cpp"
-    )
-endif()
-
 add_executable(xstd_tests)
 
 target_sources(xstd_tests

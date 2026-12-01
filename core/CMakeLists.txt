@@ -42,18 +42,6 @@ set(CORE_HEADERS
     "${XSTD_CORE_ROOT}/utilities/contract_assert.h"
 )
 
-# Reflections are supported on GCC 16 and above. 
-if("${CMAKE_CXX_COMPILER_ID}" STREQUAL "GNU" AND "${CMAKE_CXX_COMPILER_VERSION}" VERSION_GREATER_EQUAL 16)
-    set(CPP26_REFLECTIONS_SUPPORTED 1)
-    list(APPEND CORE_HEADERS
-        "${XSTD_CORE_ROOT}/containers/soa_utils.h"
-        "${XSTD_CORE_ROOT}/containers/construction_transaction.h"
-        "${XSTD_CORE_ROOT}/containers/soa_split_buffer.h"
-        "${XSTD_CORE_ROOT}/containers/soa_vector_flat.h"
-        "${XSTD_CORE_ROOT}/containers/soa_vector_recursive.h"
-    )
-endif()
-
 # libxstd is a header-only library
 add_library(libxstd INTERFACE)
 add_library(xstd::xstd ALIAS libxstd)
