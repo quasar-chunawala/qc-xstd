@@ -19,11 +19,12 @@ NamespaceIndentation: All
 Language: Cpp
 SortIncludes: CaseSensitive
 SpaceAfterTemplateKeyword: true
+AlwaysBreakTemplateDeclarations: Yes
 ColumnLimit: 120
 BinPackArguments: false
 AllowAllArgumentsOnNextLine: true
 AllowAllParametersOfDeclarationOnNextLine: false
-AllowShortFunctionsOnASingleLine: InlineOnly
+AllowShortFunctionsOnASingleLine: None
 AllowShortLambdasOnASingleLine: Inline
 FixNamespaceComments: true
 IncludeBlocks: Preserve
