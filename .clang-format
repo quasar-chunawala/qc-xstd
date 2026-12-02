@@ -28,3 +28,6 @@ AllowShortFunctionsOnASingleLine: None
 AllowShortLambdasOnASingleLine: Inline
 FixNamespaceComments: true
 IncludeBlocks: Preserve
+BreakConstructorInitializers: BeforeColon
+PackConstructorInitializers: Never
+ConstructorInitializerIndentWidth: 4

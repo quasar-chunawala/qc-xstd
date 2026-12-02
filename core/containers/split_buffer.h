@@ -24,7 +24,8 @@ namespace xstd {
 
 	 * @tparam T
 	 */
-	template <typename T> struct SplitBuffer {
+	template <typename T>
+	struct SplitBuffer {
 		using value_type = T;
 		using reference = T &;
 		using const_reference = const T &;
@@ -160,7 +161,8 @@ namespace xstd {
 		constexpr void relocate(pointer first, pointer last, pointer capacity) {
 			size_type size = std::distance(first, last);
 			auto new_begin = begin_ - size;
-			while
+			while (first != last) {
+			}
 		}
 
 	private:
