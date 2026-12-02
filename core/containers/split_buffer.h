@@ -1,7 +1,12 @@
+#include <concepts>
 #include <cstddef>
+#include <cstring>
 #include <iterator>
 #include <print>
+#include <type_traits>
 #include <utility>
+
+#include <core/utilities/contract_assert.h>
 
 namespace xstd {
 
@@ -132,7 +137,11 @@ namespace xstd {
 		 * @brief Default constructor
 		 *
 		 */
-		constexpr SplitBuffer() : front_cap_{nullptr}, begin_{nullptr}, end_{nullptr}, back_cap_{nullptr} {
+		constexpr SplitBuffer()
+		    : front_cap_{nullptr},
+		      begin_{nullptr},
+		      end_{nullptr},
+		      back_cap_{nullptr} {
 		}
 
 		constexpr SplitBuffer(size_type capacity, size_type start) {
@@ -145,14 +154,48 @@ namespace xstd {
 			}
 		}
 
-		void relocate_impl(pointer first, pointer last, pointer result) {
+		/**
+		 * @brief relocate_impl relocates the objects in [first,last) into result.
+		 *
+		 * @details Relocation means that the results are placed into result, as if by move-construct and destroy,
+		 * except that the move constructor and destructor may never be called if they are known to be equivalent to a
+		 * memcpy.The function provides strong exception safety guarantee, and requires T be no_throw_move_constructible
+		 * or copy_constructible.
+		 *
+		 * @pre Precondition: result doesn't contain any objects and [first,last) contains objects.
+		 * @pre Postcondition: result contains objects from [first,last) and [first,last) doesn't contain any objects.
+		 * @param first
+		 * @param last
+		 * @param result
+		 */
+		template <typename ContigousIterator>
+		constexpr void relocate_impl(std::contiguous_iterator<ContigousIterator> first,
+		                             std::contiguous_iterator<ContigousIterator> last,
+		                             std::contiguous_iterator<ContigousIterator> result) {
+			static_assert(std::is_nothrow_move_constructible_v<T> || std::is_copy_constructible_v<T>,
+			              "T must be nothrow move constructible or copy constructible");
+			if constexpr (!std::is_trivially_move_constructible_v<T> || !std::is_trivially_destructible_v<T>) {
+				auto destruct_first = first;
+				auto guard = ExceptionGuard([&]() {
+					for (auto it{destruct_first}; it != first; ++it) {
+						std::destroy_at(it);
+					}
+				});
+				while (first != last) {
+					std::construct_at(first, *result);
+				}
+				guard.complete();
+			} else {
+				std::memcpy(result, first, std::distance(first, last) * sizeof(T));
+			}
 		}
 
 		/**
 		 * @brief Relocates the objects in the range [first, last) to the front of the buffer and then swaps
 		 * first_, last_, capacity_ with begin_, end_ and back_cap_.
 		 *
-		 * @pre front_spare() == last_ - first_. There must be enough spare capacity in the front of the SplitBuffer.
+		 * @pre Precondition: front_spare() == last_ - first_. There must be enough spare capacity in the front of the
+		 * SplitBuffer.
 		 *
 		 * @param first
 		 * @param last
@@ -161,8 +204,13 @@ namespace xstd {
 		constexpr void relocate(pointer first, pointer last, pointer capacity) {
 			size_type size = std::distance(first, last);
 			auto new_begin = begin_ - size;
-			while (first != last) {
-			}
+			relocate_impl(first, last, new_begin);
+			begin_ = first;
+			end_ = last;
+			back_cap_ = capacity;
+		}
+
+		constexpr void construct_at_end(size_type n) {
 		}
 
 	private:

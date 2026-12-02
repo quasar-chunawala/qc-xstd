@@ -35,7 +35,8 @@ fetchcontent_makeavailable(googletest)
 message("XSTD_TESTS_ROOT : ${XSTD_TESTS_ROOT}")
 
 set(XSTD_TESTS_HEADERS
-    ""
+    "${XSTD_CORE_ROOT}/utilities/contract_assert.h"
+    "${XSTD_CORE_ROOT}/utilities/exception_guard.h"
 )
 
 set(XSTD_TESTS_SOURCES
