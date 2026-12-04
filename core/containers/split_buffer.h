@@ -8,10 +8,17 @@
 #include <utility>
 
 #include <core/utilities/contract_assert.h>
+#include <core/utilities/exception_guard.h>
 
 // Godbolt: https://compiler-explorer.com/z/vjKh4WP1E
 
 namespace xstd {
+	template <typename InputIter, typename OutputIter>
+	OutputIter uninitialized_move_if_no_except(InputIter first, InputIter last, OutputIter out) noexcept(
+	    std::is_nothrow_move_constructible_v<std::iter_value_t<InputIter>> ||
+	    std::is_nothrow_copy_constructible_v<std::iter_value_t<InputIter>>) {
+		return uninitialized_copy(std::make_move_iterator(first), std::make_move_iterator(last), out);
+	}
 
 	template <typename InputIter, typename OutputIter>
 	OutputIter uninitialized_copy(InputIter first, InputIter last, OutputIter out) {
@@ -254,6 +261,9 @@ namespace xstd {
 		constexpr void copy_to_end(const SplitBuffer &other) {
 			auto const new_end = uninitialized_copy(other.begin(), other.end(), end());
 			end_ = new_end;
+		}
+
+		constexpr void move_to_end(SplitBuffer &&other) {
 		}
 
 	private:
