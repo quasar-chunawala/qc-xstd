@@ -252,16 +252,8 @@ namespace xstd {
 		}
 
 		constexpr void copy_to_end(const SplitBuffer &other) {
-			auto old_end = end();
-			auto guard = ExceptionGuard([&]() {
-				for (auto it{end()}; it >= old_end; --it) {
-					destruct_at_end();
-				}
-			});
-
-			for (auto src_iter{other.begin()}; src_iter != other.end(); ++src_iter) {
-				construct_at_end(*src_iter);
-			}
+			auto const new_end = uninitialized_copy(other.begin(), other.end(), end());
+			end_ = new_end;
 		}
 
 	private:
