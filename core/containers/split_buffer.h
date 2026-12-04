@@ -2,13 +2,34 @@
 #include <cstddef>
 #include <cstring>
 #include <iterator>
+#include <memory>
 #include <print>
 #include <type_traits>
 #include <utility>
 
 #include <core/utilities/contract_assert.h>
 
+// Godbolt: https://compiler-explorer.com/z/vjKh4WP1E
+
 namespace xstd {
+
+	template <typename InputIter, typename OutputIter>
+	OutputIter uninitialized_copy(InputIter first, InputIter last, OutputIter out) {
+		auto old_out = out;
+		auto guard = ExceptionGuard([&]() {
+			for (auto it{out}; it >= old_out; --it) {
+				out--;
+				std::destroy_at(out);
+			}
+		});
+
+		for (auto it{first}; it != last; ++it) {
+			std::construct_at(out, *it);
+			++out;
+		}
+		guard.complete();
+		return out;
+	}
 
 	/**
 	 * @brief A SplitBuffer is a contiguous array data structure. It may hold spare capacity at both ends of the
@@ -163,7 +184,7 @@ namespace xstd {
 		 * or copy_constructible.
 		 *
 		 * @pre Precondition: result doesn't contain any objects and [first,last) contains objects.
-		 * @pre Postcondition: result contains objects from [first,last) and [first,last) doesn't contain any objects.
+		 * @post Postcondition: result contains objects from [first,last) and [first,last) doesn't contain any objects.
 		 * @param first
 		 * @param last
 		 * @param result
@@ -210,13 +231,43 @@ namespace xstd {
 			back_cap_ = capacity;
 		}
 
-		constexpr void construct_at_end(size_type n) {
+		/**
+		 * @brief Construct a T element in place at end() from a pack of arguments
+		 *
+		 * @details
+		 * @tparam Args
+		 * @param args
+		 * @return requires constexpr
+		 */
+		template <typename... Args>
+		requires std::is_constructible_v<T, Args...>
+		constexpr void construct_at_end(Args &&...args) {
+			std::construct_at(end(), std::forward<Args>(args)...);
+			++end_;
+		}
+
+		constexpr void destruct_at_end() {
+			end_--;
+			std::destroy_at(end_);
+		}
+
+		constexpr void copy_to_end(const SplitBuffer &other) {
+			auto old_end = end();
+			auto guard = ExceptionGuard([&]() {
+				for (auto it{end()}; it >= old_end; --it) {
+					destruct_at_end();
+				}
+			});
+
+			for (auto src_iter{other.begin()}; src_iter != other.end(); ++src_iter) {
+				construct_at_end(*src_iter);
+			}
 		}
 
 	private:
-		T *front_cap_;
-		T *begin_;
-		T *end_;
-		T *back_cap_;
+		pointer front_cap_;
+		pointer begin_;
+		pointer end_;
+		pointer back_cap_;
 	};
 } // namespace xstd
