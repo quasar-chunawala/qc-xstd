@@ -1,7 +1,7 @@
 include(CheckCXXCompilerFlag)
 
 # Get the target architecture family.
-function(xstd_get_target out_var)
+function(qxlibget_target out_var)
     # The Emscripten toolchain reports an x86 processor.
     if(EMSCRIPTEN)
         set(${out_var} "wasm32" PARENT_SCOPE)

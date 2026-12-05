@@ -1,4 +1,4 @@
-function(xstd_check_compiler compiler version)
+function(qxlibcheck_compiler compiler version)
     if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
         set(compiler "GCC" PARENT_SCOPE)
     elseif(CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")

@@ -5,7 +5,7 @@
 [![Win32/64 build](https://github.com/quasar-chunawala/qc-xstd/actions/workflows/windows.yml/badge.svg?branch=main)](https://github.com/quasar-chunawala/qc-xstd/actions/workflows/windows.yml)
 [![C++20/23/26 versions compatibility build](https://github.com/quasar-chunawala/qc-xstd/actions/workflows/cxx-versions.yml/badge.svg?branch=main)](https://github.com/quasar-chunawala/qc-xstd/actions/workflows/cxx-versions.yml)
 
-A collection of standard containers, RAII wrappers for modern C++ and used in quantitative trading and finance.
+Implementations of standard containers and lock-free data-structures.
 
 ## Configure and Build
 
@@ -23,10 +23,6 @@ cmake --build --preset <preset-name>
 ```
 
 - To install dependencies for Linux, follow the instructions in [SetupLinux.md](./SetupLinux.md).
-
-- To install dependencies for Win64, refer [SetupWin64.md](./SetupWin64.md).
-
-- To install dependencies for MacOS, refer [SetupMacOS.md](./SetupMacOS.md)
 
 ## Compatibility
 
@@ -48,8 +44,8 @@ This library is header-only and can be copied directly into your project or fetc
 include(FetchContent)
 
 FetchContent_Declare(
-  qc_xstd
-  GIT_REPOSITORY https://github.com/quasar-chunawala/qc-xstd.git
+  qxlib
+  GIT_REPOSITORY https://github.com/quasar-chunawala/qxlib.git
   GIT_TAG        v1.0.0
 )
 FetchContent_MakeAvailable(xstd)
@@ -65,21 +61,21 @@ Runtime precondition checks (null pointers, out-of-bounds indices, invalid itera
 
 | Macro | Options / Default | Description |
 |---|---|---|
-| `XSTD_HARDENING_MODE` | `XSTD_HARDENING_MODE_NONE` (Default)<br>`XSTD_HARDENING_MODE_FAST`<br>`XSTD_HARDENING_MODE_EXTENSIVE`<br>`XSTD_HARDENING_MODE_DEBUG` | Enables precondition checks across all API boundaries. |
-| `XSTD_ASSERT_MODE` | `XSTD_ASSERT_MODE_LOG_TRAP`(Default)<br>`XSTD_ASSERT_MODE_NONE`<br>`XSTD_ASSERT_MODE_TRAP`<br>`XSTD_ASSERT_MODE_ABORT`<br>`XSTD_ASSERT_MODE_LOG_ABORT` | Defines failure action when a hardening assertion triggers. |
+| `QX_HARDENING_MODE` | `QX_HARDENING_MODE_NONE` (Default)<br>`QX_HARDENING_MODE_FAST`<br>`QX_HARDENING_MODE_EXTENSIVE`<br>`QX_HARDENING_MODE_DEBUG` | Enables precondition checks across all API boundaries. |
+| `QX_ASSERT_MODE` | `QX_ASSERT_MODE_LOG_TRAP`(Default)<br>`QX_ASSERT_MODE_NONE`<br>`QX_ASSERT_MODE_TRAP`<br>`QX_ASSERT_MODE_ABORT`<br>`QX_ASSERT_MODE_LOG_ABORT` | Defines failure action when a hardening assertion triggers. |
 
 ### Example
 
 ```cpp
-#define XSTD_HARDENING_MODE XSTD_HARDENING_MODE_DEBUG
-#define XSTD_ASSERT_MODE XSTD_ASSERT_MODE_LOG_TRAP
+#define QX_HARDENING_MODE QX_HARDENING_MODE_DEBUG
+#define QX_ASSERT_MODE QX_ASSERT_MODE_LOG_TRAP
 #include <core/containers/vector.h>
 ```
 
 ### Description
 
-- `XSTD_HARDENING_MODE_NONE`. When hardening mode is turned off, all checks compile away entirely with zero runtime overhead.
-- `XSTD_HARDENING_MODE_FAST`. A set of securitiy critical checks that can be done with relatively little overhead in constant time and intended to be used in production. 
-- `XSTD_HARDENING_MODE_EXTENSIVE`. Contains all the checks from the fast mode and some additional checks that incur relatively little overhead but aren't security critical. 
-- `XSTD_DEBUG_MODE`. This mode should be used in non-production environments(such as test-suites, CI or local development).
+- `QX_HARDENING_MODE_NONE`. When hardening mode is turned off, all checks compile away entirely with zero runtime overhead.
+- `QX_HARDENING_MODE_FAST`. A set of securitiy critical checks that can be done with relatively little overhead in constant time and intended to be used in production. 
+- `QX_HARDENING_MODE_EXTENSIVE`. Contains all the checks from the fast mode and some additional checks that incur relatively little overhead but aren't security critical. 
+- `QX_DEBUG_MODE`. This mode should be used in non-production environments(such as test-suites, CI or local development).
 

@@ -38,50 +38,50 @@
 // between checking and runtime performance.
 
 // If the user does not configure the hardening level, default to
-// XSTD_HARDENING_MODE_NONE
-#ifndef XSTD_HARDENING_MODE
-	#define XSTD_HARDENING_MODE XSTD_HARDENING_MODE_NONE
+// QX_HARDENING_MODE_NONE
+#ifndef QX_HARDENING_MODE
+	#define QX_HARDENING_MODE QX_HARDENING_MODE_NONE
 #endif
 
 // If the hardening level chosen by the user is invalid, error out
-#if XSTD_HARDENING_MODE != XSTD_HARDENING_MODE_NONE && XSTD_HARDENING_MODE != XSTD_HARDENING_MODE_FAST &&              \
-    XSTD_HARDENING_MODE != XSTD_HARDENING_MODE_DEBUG
-	#error XSTD_HARDENING_MODE must be set to one of the following values: \
-XSTD_HARDENING_MODE_NONE, \
-XSTD_HARDENING_MODE_FAST, \
-XSTD_HARDENING_MODE_DEBUG
+#if QX_HARDENING_MODE != QX_HARDENING_MODE_NONE && QX_HARDENING_MODE != QX_HARDENING_MODE_FAST &&              \
+    QX_HARDENING_MODE != QX_HARDENING_MODE_DEBUG
+	#error QX_HARDENING_MODE must be set to one of the following values: \
+QX_HARDENING_MODE_NONE, \
+QX_HARDENING_MODE_FAST, \
+QX_HARDENING_MODE_DEBUG
 #endif
 
 // contract assert behavior (default: IO-logging and trap)
-#ifndef XSTD_ASSERT_MODE_NONE
-	#define XSTD_ASSERT_MODE_NONE 0
-	#define XSTD_ASSERT_MODE_TRAP 1
-	#define XSTD_ASSERT_MODE_LOG_TRAP 2
-	#define XSTD_ASSERT_MODE_ABORT 3
-	#define XSTD_ASSERT_MODE_LOG_ABORT 4
+#ifndef QX_ASSERT_MODE_NONE
+	#define QX_ASSERT_MODE_NONE 0
+	#define QX_ASSERT_MODE_TRAP 1
+	#define QX_ASSERT_MODE_LOG_TRAP 2
+	#define QX_ASSERT_MODE_ABORT 3
+	#define QX_ASSERT_MODE_LOG_ABORT 4
 #endif
 
-#ifndef XSTD_ASSERT_MODE
-	#define XSTD_ASSERT_MODE XSTD_ASSERT_MODE_LOG_TRAP // default assertion mode
+#ifndef QX_ASSERT_MODE
+	#define QX_ASSERT_MODE QX_ASSERT_MODE_LOG_TRAP // default assertion mode
 #else
-	#if (XSTD_ASSERT_MODE > XSTD_ASSERT_MODE_LOG_ABORT)
-		#undef XSTD_ASSERT_MODE
-		#define XSTD_ASSERT_MODE XSTD_ASSERT_MODE_NONE
+	#if (QX_ASSERT_MODE > QX_ASSERT_MODE_LOG_ABORT)
+		#undef QX_ASSERT_MODE
+		#define QX_ASSERT_MODE QX_ASSERT_MODE_NONE
 	#endif
 #endif
 
-// Definition of XSTD_TRAP macro
+// Definition of QX_TRAP macro
 // __builtin_trap is a GCC + clang builtin
-#ifndef XSTD_TRAP
+#ifndef QX_TRAP
 	#if __has_builtin(__builtin_trap) || defined(__GNUC__)
-		#define XSTD_TRAP() __builtin_trap()
+		#define QX_TRAP() __builtin_trap()
 	#elif defined(_MSC_VER)
 		// __debugbreak() alone doesn't mark the site as noreturn to
 		// the optimizer;
 		// __assume(false) tells MSVC that the control never returns
-		#define XSTD_TRAP() (__debugbreak(), __assume(false))
+		#define QX_TRAP() (__debugbreak(), __assume(false))
 	#else
-		#define XSTD_TRAP() std::abort()
+		#define QX_TRAP() std::abort()
 	#endif
 #endif
 
@@ -108,28 +108,28 @@ namespace xstd {
 
 } // namespace xstd
 
-// Definition of XSTD_TRAP_WITH_MSG macro
+// Definition of QX_TRAP_WITH_MSG macro
 // __builtin_verbose_trap is clang only
-#ifndef XSTD_TRAP_WITH_MSG
+#ifndef QX_TRAP_WITH_MSG
 	#if defined(__clang__) && defined(__has_builtin)
 		#if __has_builtin(__builtin_verbose_trap)
 			#if defined(__apple_build_version__) && __apple_build_version__ < 17000000
-				#define XSTD_TRAP_WITH_MSG(tag, msg) __builtin_verbose_trap(tag ", " msg)
+				#define QX_TRAP_WITH_MSG(tag, msg) __builtin_verbose_trap(tag ", " msg)
 			#else
-				#define XSTD_TRAP_WITH_MSG(tag, msg) __builtin_verbose_trap(tag, msg)
+				#define QX_TRAP_WITH_MSG(tag, msg) __builtin_verbose_trap(tag, msg)
 			#endif
 		#endif
 	#else
-		#define XSTD_TRAP_WITH_MSG(tag, msg) XSTD_TRAP()
+		#define QX_TRAP_WITH_MSG(tag, msg) QX_TRAP()
 	#endif
 #endif
 
-#ifndef XSTD_STRINGIFY
-	#define XSTD_STRINGIFY_IMPL(x) #x
-	#define XSTD_STRINGIFY(x) XSTD_STRINGIFY_IMPL(x)
+#ifndef QX_STRINGIFY
+	#define QX_STRINGIFY_IMPL(x) #x
+	#define QX_STRINGIFY(x) QX_STRINGIFY_IMPL(x)
 #endif
 
-#define XSTD_VIOLATION(cond, category, msg) ::xstd::AssertViolation(#cond, msg, __FILE__, __LINE__, category)
+#define QX_VIOLATION(cond, category, msg) ::xstd::AssertViolation(#cond, msg, __FILE__, __LINE__, category)
 
 namespace xstd {
 	struct Assert {
@@ -151,26 +151,26 @@ namespace xstd {
 	};
 } // namespace xstd
 
-#if XSTD_ASSERT_MODE == XSTD_ASSERT_MODE_NONE
-	#define XSTD_CONTRACT_ASSERT(cond, category, msg) ((void)0)
-#elif XSTD_ASSERT_MODE == XSTD_ASSERT_MODE_TRAP
-	#define XSTD_ON_FAILURE(cond, category, msg) XSTD_TRAP()
-#elif XSTD_ASSERT_MODE == XSTD_ASSERT_MODE_LOG_TRAP
+#if QX_ASSERT_MODE == QX_ASSERT_MODE_NONE
+	#define QX_CONTRACT_ASSERT(cond, category, msg) ((void)0)
+#elif QX_ASSERT_MODE == QX_ASSERT_MODE_TRAP
+	#define QX_ON_FAILURE(cond, category, msg) QX_TRAP()
+#elif QX_ASSERT_MODE == QX_ASSERT_MODE_LOG_TRAP
   // TODO : Implement LOG_TRAP case
-	#define XSTD_ON_FAILURE(cond, category, msg)                                                                       \
-		(::xstd::Assert::contract_fail_handler(XSTD_VIOLATION(cond, category, msg)),                                   \
-		 XSTD_TRAP_WITH_MSG(#cond, __FILE__ ":" XSTD_STRINGIFY(__LINE__) ": " msg category))
-#elif XSTD_ASSERT_MODE == XSTD_ASSERT_MODE_ABORT
-	#define XSTD_ON_FAILURE(cond, category, msg)                                                                       \
-		(::xstd::Assert::contract_fail_handler(XSTD_VIOLATION(cond, category, msg)), std::abort())
-#elif XSTD_ASSERT_MODE == XSTD_ASSER_MODE_LOG_ABORT
-	#define XSTD_ON_FAILURE(cond, category, msg) std::abort()
+	#define QX_ON_FAILURE(cond, category, msg)                                                                       \
+		(::xstd::Assert::contract_fail_handler(QX_VIOLATION(cond, category, msg)),                                   \
+		 QX_TRAP_WITH_MSG(#cond, __FILE__ ":" QX_STRINGIFY(__LINE__) ": " msg category))
+#elif QX_ASSERT_MODE == QX_ASSERT_MODE_ABORT
+	#define QX_ON_FAILURE(cond, category, msg)                                                                       \
+		(::xstd::Assert::contract_fail_handler(QX_VIOLATION(cond, category, msg)), std::abort())
+#elif QX_ASSERT_MODE == QX_ASSER_MODE_LOG_ABORT
+	#define QX_ON_FAILURE(cond, category, msg) std::abort()
 #endif
 
-#if XSTD_ASSERT_MODE == XSTD_ASSERT_MODE_NONE
-	#define XSTD_CONTRACT_ASSERT(cond, category, msg) ((void)0)
+#if QX_ASSERT_MODE == QX_ASSERT_MODE_NONE
+	#define QX_CONTRACT_ASSERT(cond, category, msg) ((void)0)
 #else
-	#define XSTD_CONTRACT_ASSERT(cond, category, msg) ((cond) ? (void)0 : XSTD_ON_FAILURE(cond, category, msg))
+	#define QX_CONTRACT_ASSERT(cond, category, msg) ((cond) ? (void)0 : QX_ON_FAILURE(cond, category, msg))
 #endif
 
 // Individual assertions are grouped into assertion categories. Each hardening mode enables a
@@ -206,64 +206,64 @@ namespace xstd {
 
 // uncategorized.
 // For all assertions that haven't been categorized yet.
-#if XSTD_HARDENING_MODE == XSTD_HARDENING_MODE_NONE
+#if QX_HARDENING_MODE == QX_HARDENING_MODE_NONE
 
-	#define XSTD_ASSERT_VALID_INPUT_RANGE(expression, message) ((void)0)
-	#define XSTD_ASSERT_VALID_ELEMENT_ACCESS(expression, message) ((void)0)
-	#define XSTD_ASSERT_NON_NULL(expression, message) ((void)0)
-	#define XSTD_ASSERT_NON_OVERLAPPING_RANGES(expression, message) ((void)0)
-	#define XSTD_ASSERT_VALID_DEALLOCATION(expression, message) ((void)0)
-	#define XSTD_ASSERT_VALID_EXTERNAL_API_CALL(expression, message) ((void)0)
-	#define XSTD_ASSERT_COMPATIBLE_ALLOCATOR(expression, message) ((void)0)
-	#define XSTD_ASSERT_ARGUMENT_WITHIN_DOMAIN(expression, message) ((void)0)
-	#define XSTD_ASSERT_PEDANTIC(expression, message) ((void)0)
-	#define XSTD_ASSERT_UNCATEGORIZED(expression, message) ((void)0)
+	#define QX_ASSERT_VALID_INPUT_RANGE(expression, message) ((void)0)
+	#define QX_ASSERT_VALID_ELEMENT_ACCESS(expression, message) ((void)0)
+	#define QX_ASSERT_NON_NULL(expression, message) ((void)0)
+	#define QX_ASSERT_NON_OVERLAPPING_RANGES(expression, message) ((void)0)
+	#define QX_ASSERT_VALID_DEALLOCATION(expression, message) ((void)0)
+	#define QX_ASSERT_VALID_EXTERNAL_API_CALL(expression, message) ((void)0)
+	#define QX_ASSERT_COMPATIBLE_ALLOCATOR(expression, message) ((void)0)
+	#define QX_ASSERT_ARGUMENT_WITHIN_DOMAIN(expression, message) ((void)0)
+	#define QX_ASSERT_PEDANTIC(expression, message) ((void)0)
+	#define QX_ASSERT_UNCATEGORIZED(expression, message) ((void)0)
 
-#elif XSTD_HARDENING_MODE == XSTD_HARDENING_MODE_FAST
+#elif QX_HARDENING_MODE == QX_HARDENING_MODE_FAST
 
 	// Enabled checks.
-	#define XSTD_ASSERT_VALID_INPUT_RANGE(expression, message)                                                         \
-		XSTD_CONTRACT_ASSERT(expression, "valid-input-range", message)
-	#define XSTD_ASSERT_VALID_ELEMENT_ACCESS(expression, message)                                                      \
-		XSTD_CONTRACT_ASSERT(expression, "valid-element-access", message)
+	#define QX_ASSERT_VALID_INPUT_RANGE(expression, message)                                                         \
+		QX_CONTRACT_ASSERT(expression, "valid-input-range", message)
+	#define QX_ASSERT_VALID_ELEMENT_ACCESS(expression, message)                                                      \
+		QX_CONTRACT_ASSERT(expression, "valid-element-access", message)
   // Disabled checks.
 	// On most modern platforms, dereferencing a null pointer does not
 	// lead to an actual memory access.
-	#define XSTD_ASSERT_NON_NULL(expression, message) ((void)0)
-	#define XSTD_ASSERT_NON_OVERLAPPING_RANGES(expression, message) ((void)0)
-	#define XSTD_ASSERT_VALID_DEALLOCATION(expression, message) ((void)0)
-	#define XSTD_ASSERT_VALID_EXTERNAL_API_CALL(expression, message) ((void)0)
-	#define XSTD_ASSERT_COMPATIBLE_ALLOCATOR(expression, message) ((void)0)
-	#define XSTD_ASSERT_ARGUMENT_WITHIN_DOMAIN(expression, message) ((void)0)
-	#define XSTD_ASSERT_PEDANTIC(expression, message) ((void)0)
-	#define XSTD_ASSERT_UNCATEGORIZED(expression, message) ((void)0)
+	#define QX_ASSERT_NON_NULL(expression, message) ((void)0)
+	#define QX_ASSERT_NON_OVERLAPPING_RANGES(expression, message) ((void)0)
+	#define QX_ASSERT_VALID_DEALLOCATION(expression, message) ((void)0)
+	#define QX_ASSERT_VALID_EXTERNAL_API_CALL(expression, message) ((void)0)
+	#define QX_ASSERT_COMPATIBLE_ALLOCATOR(expression, message) ((void)0)
+	#define QX_ASSERT_ARGUMENT_WITHIN_DOMAIN(expression, message) ((void)0)
+	#define QX_ASSERT_PEDANTIC(expression, message) ((void)0)
+	#define QX_ASSERT_UNCATEGORIZED(expression, message) ((void)0)
 
-#elif XSTD_HARDENING_MODE == XSTD_HARDENING_MODE_EXTENSIVE
+#elif QX_HARDENING_MODE == QX_HARDENING_MODE_EXTENSIVE
   // Enabled checks.
-	#define XSTD_ASSERT_VALID_INPUT_RANGE(expression, message)                                                         \
-		XSTD_CONTRACT_ASSERT(expression, "valid-input-range", message)
-	#define XSTD_ASSERT_VALID_ELEMENT_ACCESS(expression, message)                                                      \
-		XSTD_CONTRACT_ASSERT(expression, "valid-element-access", message)
-	#define XSTD_ASSERT_NON_NULL(expression, message) XSTD_CONTRACT_ASSERT(expression, "non-null", message)
-	#define XSTD_ASSERT_NON_OVERLAPPING_RANGES(expression, message)                                                    \
-		XSTD_CONTRACT_ASSERT(expression, "non-overlapping-ranges", message)
-	#define XSTD_ASSERT_VALID_DEALLOCATION(expression, message)                                                        \
-		XSTD_CONTRACT_ASSERT(expression, "valid-deallocation", message)
-	#define XSTD_ASSERT_VALID_EXTERNAL_API_CALL(expression, message)                                                   \
-		XSTD_CONTRACT_ASSERT(expression, "valid-external-api-call", message)
-	#define XSTD_ASSERT_COMPATIBLE_ALLOCATOR(expression, message)                                                      \
-		XSTD_CONTRACT_ASSERT(expression, "compatible-allocator", message)
-	#define XSTD_ASSERT_ARGUMENT_WITHIN_DOMAIN(expression, message)                                                    \
-		XSTD_CONTRACT_ASSERT(expression, "argument-within-domain", message)
-	#define XSTD_ASSERT_PEDANTIC(expression, message) XSTD_CONTRACT_ASSERT(expression, "pedantic", message)
-	#define XSTD_ASSERT_UNCATEGORIZED(expression, message) XSTD_CONTRACT_ASSERT(expression, "uncategorized", message)
+	#define QX_ASSERT_VALID_INPUT_RANGE(expression, message)                                                         \
+		QX_CONTRACT_ASSERT(expression, "valid-input-range", message)
+	#define QX_ASSERT_VALID_ELEMENT_ACCESS(expression, message)                                                      \
+		QX_CONTRACT_ASSERT(expression, "valid-element-access", message)
+	#define QX_ASSERT_NON_NULL(expression, message) QX_CONTRACT_ASSERT(expression, "non-null", message)
+	#define QX_ASSERT_NON_OVERLAPPING_RANGES(expression, message)                                                    \
+		QX_CONTRACT_ASSERT(expression, "non-overlapping-ranges", message)
+	#define QX_ASSERT_VALID_DEALLOCATION(expression, message)                                                        \
+		QX_CONTRACT_ASSERT(expression, "valid-deallocation", message)
+	#define QX_ASSERT_VALID_EXTERNAL_API_CALL(expression, message)                                                   \
+		QX_CONTRACT_ASSERT(expression, "valid-external-api-call", message)
+	#define QX_ASSERT_COMPATIBLE_ALLOCATOR(expression, message)                                                      \
+		QX_CONTRACT_ASSERT(expression, "compatible-allocator", message)
+	#define QX_ASSERT_ARGUMENT_WITHIN_DOMAIN(expression, message)                                                    \
+		QX_CONTRACT_ASSERT(expression, "argument-within-domain", message)
+	#define QX_ASSERT_PEDANTIC(expression, message) QX_CONTRACT_ASSERT(expression, "pedantic", message)
+	#define QX_ASSERT_UNCATEGORIZED(expression, message) QX_CONTRACT_ASSERT(expression, "uncategorized", message)
 #endif
 
 // Concat macro.
 // ## is the token-pasting operator. It joins the tokens on either side
 // into a single new token.
-#define XSTD_CONCAT_IMPL(a, b) a##b
-#define XSTD_CONCAT(a, b) XSTD_CONCAT_IMPL(a, b)
+#define QX_CONCAT_IMPL(a, b) a##b
+#define QX_CONCAT(a, b) QX_CONCAT_IMPL(a, b)
 
 namespace xstd {
 	// This scope guard is an RAII wrapper.
@@ -280,17 +280,17 @@ namespace xstd {
 	};
 } // namespace xstd
 
-#if XSTD_HARDENING_MODE == XSTD_HARDENING_MODE_DEBUG
-	#define XSTD_RECORD_OLD_VALUE(var_name, expression) const auto var_name = (expression)
-	#define XSTD_CONTRACT_POSTCONDITION(expression, msg)
-::xstd::PostConditionScopeGuard XSTD_CONCAT(_xstd_postcondition_, __COUNTER__) {
+#if QX_HARDENING_MODE == QX_HARDENING_MODE_DEBUG
+	#define QX_RECORD_OLD_VALUE(var_name, expression) const auto var_name = (expression)
+	#define QX_CONTRACT_POSTCONDITION(expression, msg)
+::xstd::PostConditionScopeGuard QX_CONCAT(_qxlibpostcondition_, __COUNTER__) {
 	[&] {
-		XSTD_CONTRACT_ASSERT(expression, "post-condition", message);
+		QX_CONTRACT_ASSERT(expression, "post-condition", message);
 	}
 }
 #else
-	#define XSTD_RECORD_OLD_VALUE(expression, var_name) ((void)0)
-	#define XSTD_CONTRACT_POSTCONDITION(expression, msg) ((void)0)
+	#define QX_RECORD_OLD_VALUE(expression, var_name) ((void)0)
+	#define QX_CONTRACT_POSTCONDITION(expression, msg) ((void)0)
 #endif
 
 #endif
