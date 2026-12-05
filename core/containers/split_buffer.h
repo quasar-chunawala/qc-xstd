@@ -4,6 +4,7 @@
 #include <iterator>
 #include <memory>
 #include <print>
+#include <ranges>
 #include <type_traits>
 #include <utility>
 
@@ -187,62 +188,6 @@ namespace xstd {
 		constexpr SplitBuffer &operator=(SplitBuffer &&) = delete;
 
 		/**
-		 * @brief relocate_impl relocates the objects in [first,last) into result.
-		 *
-		 * @details Relocation means that the results are placed into result, as if by move-construct and destroy,
-		 * except that the move constructor and destructor may never be called if they are known to be equivalent to a
-		 * memcpy.The function provides strong exception safety guarantee, and requires T be no_throw_move_constructible
-		 * or copy_constructible.
-		 *
-		 * @pre Precondition: result doesn't contain any objects and [first,last) contains objects.
-		 * @post Postcondition: result contains objects from [first,last) and [first,last) doesn't contain any objects.
-		 * @param first
-		 * @param last
-		 * @param result
-		 */
-		template <typename ContigousIterator>
-		constexpr void relocate_impl(std::contiguous_iterator<ContigousIterator> first,
-		                             std::contiguous_iterator<ContigousIterator> last,
-		                             std::contiguous_iterator<ContigousIterator> result) {
-			static_assert(std::is_nothrow_move_constructible_v<T> || std::is_copy_constructible_v<T>,
-			              "T must be nothrow move constructible or copy constructible");
-			if constexpr (!std::is_trivially_move_constructible_v<T> || !std::is_trivially_destructible_v<T>) {
-				auto destruct_first = first;
-				auto guard = ExceptionGuard([&]() {
-					for (auto it{destruct_first}; it != first; ++it) {
-						std::destroy_at(it);
-					}
-				});
-				while (first != last) {
-					std::construct_at(first, *result);
-				}
-				guard.complete();
-			} else {
-				std::memcpy(result, first, std::distance(first, last) * sizeof(T));
-			}
-		}
-
-		/**
-		 * @brief Relocates the objects in the range [first, last) to the front of the buffer and then swaps
-		 * first_, last_, capacity_ with begin_, end_ and back_cap_.
-		 *
-		 * @pre Precondition: front_spare() == last_ - first_. There must be enough spare capacity in the front of the
-		 * SplitBuffer.
-		 *
-		 * @param first
-		 * @param last
-		 * @param capacity
-		 */
-		constexpr void relocate(pointer first, pointer last, pointer capacity) {
-			size_type size = std::distance(first, last);
-			auto new_begin = begin_ - size;
-			relocate_impl(first, last, new_begin);
-			begin_ = first;
-			end_ = last;
-			back_cap_ = capacity;
-		}
-
-		/**
 		 * @brief Construct a T element in place at end() from a pack of arguments
 		 *
 		 * @details
@@ -275,6 +220,12 @@ namespace xstd {
 		constexpr void move_to_end(SplitBuffer &&other) {
 			auto const new_end = uninitialized_move_if_no_except(other.begin(), other.end(), end());
 			end_ = new_end;
+		}
+
+		constexpr void move_to_begin(SplitBuffer &&other) {
+			auto const new_begin = begin_ - other.size();
+			uninitialized_move_if_no_except(other.begin(), other.end(), new_begin);
+			begin_ = new_begin;
 		}
 
 		constexpr void clear() {
@@ -320,39 +271,118 @@ namespace xstd {
 		    : split_buffer_(n, 0) {
 		}
 
+		pointer begin() {
+			return split_buffer_.begin();
+		}
+
+		const_pointer begin() const {
+			return split_buffer_.begin();
+		}
+
+		pointer end() {
+			return split_buffer_.end();
+		}
+
+		const_pointer end() const {
+			return split_buffer_.end();
+		}
+
 		constexpr vector(size_type n, const_reference value)
 		    : split_buffer_(n, 0) {
-			auto guard = ExceptionGuard([this]() { this->destroy_vector(); });
 			for (auto i{0uz}; i < n; ++i) {
 				split_buffer_.construct_at_end(value);
 			}
-			guard.complete();
 		}
 
-		template <typename InputIterator>
-		constexpr vector(InputIterator first, InputIterator last) {
+		template <std::forward_iterator ForwardIterator>
+		constexpr vector(ForwardIterator first, ForwardIterator last)
+		    : vector{} {
+			initialize_with_size(first, std::distance(first, last));
 		}
 
-		void clear() {
+		template <std::input_iterator InputIterator>
+		constexpr vector(InputIterator first, InputIterator last)
+		    : vector{} {
+			initialize_with_sentinel(first, last);
+		}
+
+		template <typename Range>
+		constexpr vector(std::from_range_t, Range &&rng)
+		    : vector{} {
+			if constexpr (std::ranges::forward_range<Range> || std::ranges::sized_range<Range>) {
+				initialize_with_size(std::begin(rng), std::distance(std::begin(rng), std::end(rng)));
+			} else {
+				initialize_with_sentinel(std::begin(rng), std::end(rng));
+			}
+		}
+
+		constexpr vector(const vector &other) {
+			SplitBuffer<T> new_buf(other.capacity(), other.begin());
+			new_buf.copy_to_end(other.split_buffer_);
+			split_buffer_.swap(new_buf);
+		}
+
+		friend void swap(vector &lhs, vector &rhs) {
+			lhs.split_buffer_.swap(rhs.split_buffer_);
+		}
+
+		void swap(vector &other) {
+			this->swap(other);
+		}
+
+		constexpr vector &operator=(const vector &other) {
+			vector(other).swap(*this);
+			return *this;
+		}
+
+		constexpr vector(vector &&other) noexcept
+		    : split_buffer_{std::exchange(other.split_buffer_, SplitBuffer<T>{})} {
+		}
+
+		constexpr vector &operator=(vector &&other) noexcept {
+			vector(std::move(other)).swap(*this);
+			return *this;
+		}
+
+		~vector() = default;
+
+		constexpr void clear() {
 			split_buffer_.clear();
 		}
 
-		void reset() {
+		constexpr void reset() {
 			split_buffer_.reset();
 		}
 
-		size_type size() {
+		[[nodiscard]] constexpr size_type size() {
 			return split_buffer_.size();
 		}
 
-		void destroy_vector() {
-			if (size() > 0) {
-				clear();
-			}
-			split_buffer_.deallocate_storage();
+		[[nodiscard]] constexpr size_type capacity() {
+			return split_buffer_.capacity();
+		}
+
+		[[nodiscard]] constexpr bool empty() {
+			return split_buffer_.empty();
 		}
 
 	private:
 		SplitBuffer<T> split_buffer_;
+
+		template <typename InputIterator>
+		constexpr void initialize_with_size(InputIterator first, size_type n) {
+			SplitBuffer<T> new_buf(n, 0);
+			for (auto it{first}; it != first + n; ++it) {
+				new_buf.construct_at_end(std::move(*it));
+			}
+			split_buffer_.swap(new_buf);
+		}
+
+		template <typename InputIterator, typename Sentinel>
+		constexpr void initialize_with_sentinel(InputIterator first, Sentinel last) {
+			for (; first != last; ++first) {
+				emplace_back(*first);
+			}
+		}
 	};
 } // namespace xstd
