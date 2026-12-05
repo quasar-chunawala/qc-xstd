@@ -1,9 +1,9 @@
-# `qc::xstd`
+# `qxlib`
 
-[![Linux x86 build](https://github.com/quasar-chunawala/qc-xstd/actions/workflows/linux.yml/badge.svg?branch=main)](https://github.com/quasar-chunawala/qc-xstd/actions/workflows/linux.yml)
-[![MacOS build](https://github.com/quasar-chunawala/qc-xstd/actions/workflows/macos.yml/badge.svg?branch=main)](https://github.com/quasar-chunawala/qc-xstd/actions/workflows/macos.yml)
-[![Win32/64 build](https://github.com/quasar-chunawala/qc-xstd/actions/workflows/windows.yml/badge.svg?branch=main)](https://github.com/quasar-chunawala/qc-xstd/actions/workflows/windows.yml)
-[![C++20/23/26 versions compatibility build](https://github.com/quasar-chunawala/qc-xstd/actions/workflows/cxx-versions.yml/badge.svg?branch=main)](https://github.com/quasar-chunawala/qc-xstd/actions/workflows/cxx-versions.yml)
+[![Linux x86 build](https://github.com/quasar-chunawala/qxlib/actions/workflows/linux.yml/badge.svg?branch=main)](https://github.com/quasar-chunawala/qxlib/actions/workflows/linux.yml)
+[![MacOS build](https://github.com/quasar-chunawala/qxlib/actions/workflows/macos.yml/badge.svg?branch=main)](https://github.com/quasar-chunawala/qxlib/actions/workflows/macos.yml)
+[![Win32/64 build](https://github.com/quasar-chunawala/qxlib/actions/workflows/windows.yml/badge.svg?branch=main)](https://github.com/quasar-chunawala/qxlib/actions/workflows/windows.yml)
+[![C++20/23/26 versions compatibility build](https://github.com/quasar-chunawala/qxlib/actions/workflows/cxx-versions.yml/badge.svg?branch=main)](https://github.com/quasar-chunawala/qxlib/actions/workflows/cxx-versions.yml)
 
 Implementations of standard containers and lock-free data-structures.
 
