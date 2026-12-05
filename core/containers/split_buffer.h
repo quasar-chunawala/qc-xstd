@@ -182,6 +182,10 @@ namespace xstd {
 			}
 		}
 
+		constexpr SplitBuffer(const SplitBuffer &) = delete;
+		constexpr SplitBuffer(SplitBuffer &&) = delete;
+		constexpr SplitBuffer &operator=(SplitBuffer &&) = delete;
+
 		/**
 		 * @brief relocate_impl relocates the objects in [first,last) into result.
 		 *
@@ -258,12 +262,37 @@ namespace xstd {
 			std::destroy_at(end_);
 		}
 
+		constexpr void destruct_at_begin() {
+			std::destroy_at(begin_);
+			++begin_;
+		}
+
 		constexpr void copy_to_end(const SplitBuffer &other) {
 			auto const new_end = uninitialized_copy(other.begin(), other.end(), end());
 			end_ = new_end;
 		}
 
 		constexpr void move_to_end(SplitBuffer &&other) {
+			auto const new_end = uninitialized_move_if_no_except(other.begin(), other.end(), end());
+			end_ = new_end;
+		}
+
+		constexpr void clear() {
+			for (auto it{end()}; it != begin(); --it) {
+				destruct_at_end();
+			}
+		}
+
+		constexpr void deallocate_storage() {
+			operator delete(front_cap_);
+			reset();
+		}
+
+		constexpr ~SplitBuffer() {
+			if (size() > 0) {
+				clear();
+			}
+			deallocate_storage();
 		}
 
 	private:
@@ -271,5 +300,59 @@ namespace xstd {
 		pointer begin_;
 		pointer end_;
 		pointer back_cap_;
+	};
+
+	template <typename T>
+	struct vector {
+		using value_type = T;
+		using reference = T &;
+		using const_reference = const T &;
+		using size_type = std::size_t;
+		using difference_type = std::ptrdiff_t;
+		using pointer = T *;
+		using const_pointer = const T *;
+		using iterator = pointer;
+		using const_iterator = const_pointer;
+
+	public:
+		constexpr vector() = default;
+		constexpr vector(size_type n)
+		    : split_buffer_(n, 0) {
+		}
+
+		constexpr vector(size_type n, const_reference value)
+		    : split_buffer_(n, 0) {
+			auto guard = ExceptionGuard([this]() { this->destroy_vector(); });
+			for (auto i{0uz}; i < n; ++i) {
+				split_buffer_.construct_at_end(value);
+			}
+			guard.complete();
+		}
+
+		template <typename InputIterator>
+		constexpr vector(InputIterator first, InputIterator last) {
+		}
+
+		void clear() {
+			split_buffer_.clear();
+		}
+
+		void reset() {
+			split_buffer_.reset();
+		}
+
+		size_type size() {
+			return split_buffer_.size();
+		}
+
+		void destroy_vector() {
+			if (size() > 0) {
+				clear();
+			}
+			split_buffer_.deallocate_storage();
+		}
+
+	private:
+		SplitBuffer<T> split_buffer_;
 	};
 } // namespace xstd
