@@ -36,7 +36,7 @@ cmake --build --preset <preset-name>
 
 ## Integration
 
-This library is header-only and can be copied directly into your project or fetched via CMake.
+This repo is header-only and can be copied directly into your project or fetched via CMake.
 
 ### CMake FetchContent
 
